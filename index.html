@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Моя коллекция игр</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>Моя коллекция игр</h1>
+    <!-- Блок пользователя виден только после входа -->
+    <div id="user-bar" hidden>
+      <span id="user-email"></span>
+      <button id="logout-btn" type="button">Выйти</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Экран входа -->
+    <section id="auth-section" hidden>
+      <form id="auth-form">
+        <h2 id="auth-title">Вход</h2>
+        <input id="email" type="email" placeholder="Email" required>
+        <input id="password" type="password" placeholder="Пароль (от 6 символов)" minlength="6" required>
+        <p id="auth-error" class="error"></p>
+        <button id="auth-submit" type="submit">Войти</button>
+        <button id="auth-toggle" type="button" class="link-btn">Нет аккаунта? Зарегистрироваться</button>
+      </form>
+    </section>
+
+    <!-- Основной экран -->
+    <section id="app-section" hidden>
+      <form id="game-form">
+        <input id="title" placeholder="Название игры" required>
+        <select id="status">
+          <option value="playing">Играю</option>
+          <option value="completed">Прошёл</option>
+          <option value="wishlist">Хочу</option>
+        </select>
+        <button type="submit">Добавить игру</button>
+      </form>
+
+      <nav id="filters">
+        <button type="button" data-filter="all" class="active">Все</button>
+        <button type="button" data-filter="playing">Играю</button>
+        <button type="button" data-filter="completed">Прошёл</button>
+        <button type="button" data-filter="wishlist">Хочу</button>
+      </nav>
+
+      <div id="games"></div>
+      <p id="empty" hidden>Здесь пока пусто. Добавьте первую игру.</p>
+    </section>
+  </main>
+
+  <script type="module" src="js/script.js"></script>
+</body>
+</html>

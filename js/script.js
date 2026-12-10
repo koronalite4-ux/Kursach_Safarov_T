@@ -1,4 +1,4 @@
-// ===== Подключение Firebase (через CDN) =====
+// Подключение Firebase 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
   getAuth,
@@ -25,14 +25,16 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+// Email администратора
+const ADMIN_EMAIL = "dobriytik40@gmail.com";
 
-// ===== Переменные =====
-let games = [];             // список игр пользователя (приходит из базы)
-let currentFilter = "all";  // какой фильтр выбран
-let registerMode = false;   // false - вход, true - регистрация
-let stopListening = null;   // функция, чтобы отключить слежение за базой
+// Переменные 
+let games = [];             // список игр пользователя
+let currentFilter = "all";  // текущий фильтр: all, playing, completed, wishlist
+let registerMode = false;   // true - форма регистрации, false - форма входа
+let stopListening = null;   // функция для отписки от обновлений списка игр
 
-// ===== Элементы страницы =====
+// Элементы страницы
 const authSection = document.querySelector("#auth-section");
 const appSection = document.querySelector("#app-section");
 const userBar = document.querySelector("#user-bar");
@@ -43,12 +45,11 @@ const authSubmit = document.querySelector("#auth-submit");
 const authToggle = document.querySelector("#auth-toggle");
 const authError = document.querySelector("#auth-error");
 const logoutBtn = document.querySelector("#logout-btn");
+const adminLink = document.querySelector("#admin-link");
 const gameForm = document.querySelector("#game-form");
 const gamesList = document.querySelector("#games");
 const emptyText = document.querySelector("#empty");
 const filterButtons = document.querySelectorAll("#filters button");
-
-// ===== Вход и регистрация =====
 
 // Переключаем форму между входом и регистрацией
 authToggle.addEventListener("click", function () {
@@ -89,7 +90,7 @@ logoutBtn.addEventListener("click", function () {
   signOut(auth);
 });
 
-// Превращаем код ошибки Firebase в понятный текст
+// у ошибок будет текст
 function getAuthErrorText(code) {
   if (code === "auth/invalid-credential") return "Неверный email или пароль.";
   if (code === "auth/email-already-in-use") return "Этот email уже зарегистрирован.";
@@ -98,13 +99,14 @@ function getAuthErrorText(code) {
   return "Не удалось выполнить вход. Попробуйте ещё раз.";
 }
 
-// Firebase сам сообщает, вошёл пользователь или вышел
+// Приложение сообщит зашел пользователь или вышел
 onAuthStateChanged(auth, function (user) {
   if (user) {
     authSection.hidden = true;
     appSection.hidden = false;
     userBar.hidden = false;
     userEmail.textContent = user.email;
+    adminLink.hidden = (user.email !== ADMIN_EMAIL); // показываеn ссылку на админку только админу
     loadGames(user.uid);
   } else {
     authSection.hidden = false;
@@ -116,9 +118,9 @@ onAuthStateChanged(auth, function (user) {
   }
 });
 
-// ===== Работа с базой (Firestore) =====
+// Работа с базой
 
-// READ: подписываемся на игры пользователя, список обновляется сам
+//подписываемся на игры пользователя, список обновляется сам
 function loadGames(uid) {
   const gamesRef = collection(db, "users", uid, "games");
   const q = query(gamesRef, orderBy("createdAt", "desc"));
@@ -127,14 +129,14 @@ function loadGames(uid) {
     games = [];
     snapshot.forEach(function (document) {
       const game = document.data();
-      game.id = document.id; // запоминаем id документа
+      game.id = document.id; // добавляем id документа в объект игры
       games.push(game);
     });
     renderGames();
   });
 }
 
-// CREATE: добавляем игру
+//добавляем игру
 gameForm.addEventListener("submit", async function (event) {
   event.preventDefault();
   const title = document.querySelector("#title").value.trim();
@@ -153,7 +155,7 @@ gameForm.addEventListener("submit", async function (event) {
   }
 });
 
-// UPDATE: меняем статус игры
+// меняем статус игры
 async function changeStatus(gameId, newStatus) {
   try {
     const gameRef = doc(db, "users", auth.currentUser.uid, "games", gameId);
@@ -163,7 +165,7 @@ async function changeStatus(gameId, newStatus) {
   }
 }
 
-// DELETE: удаляем игру
+// удаляем игру
 async function deleteGame(gameId) {
   try {
     const gameRef = doc(db, "users", auth.currentUser.uid, "games", gameId);
@@ -173,7 +175,7 @@ async function deleteGame(gameId) {
   }
 }
 
-// ===== Фильтры =====
+// Фильтры 
 filterButtons.forEach(function (button) {
   button.addEventListener("click", function () {
     currentFilter = button.dataset.filter;
@@ -185,9 +187,9 @@ filterButtons.forEach(function (button) {
   });
 });
 
-// ===== Отображение =====
+// Отображение 
 
-// Показывает на странице игры, подходящие под выбранный фильтр
+// Показывает на странице игры, которые соответствуют выбранному фильтру
 function renderGames() {
   gamesList.innerHTML = "";
 
@@ -234,7 +236,7 @@ function createCard(game) {
   return card;
 }
 
-// Создаёт пункт выпадающего списка; выбран тот, что совпадает со статусом игры
+// Создаёт элемент option для select, выбирает его, если статус совпадает
 function createOption(value, text, currentStatus) {
   const option = document.createElement("option");
   option.value = value;

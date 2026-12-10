@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Админ-панель</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>Админ-панель</h1>
+    <a href="index.html">← К коллекции</a>
+  </header>
+
+  <main>
+    <!-- Показывается всем, кроме администратора -->
+    <p id="denied" class="error">Доступ запрещён. Войдите как администратор.</p>
+
+    <!-- Показывается только администратору -->
+    <section id="admin-section" hidden>
+      <p id="stats"></p>
+      <div id="admin-games"></div>
+    </section>
+  </main>
+
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>
